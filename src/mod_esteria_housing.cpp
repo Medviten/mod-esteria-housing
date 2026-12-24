@@ -28,10 +28,9 @@
 #include "MapMgr.h"
 #include "ObjectMgr.h"
 #include "ObjectAccessor.h"
-#include "PerkFx.h"
 #include "Player.h"
 #include "ScriptMgr.h"
-#include "LegacyMgr.h"
+#include "EsteriaCompat.h" // Custom (WHE F-181): Esteria-only systems switched off
 #include "BodyShapeWire.h"
 #include "RetailLookWire.h"
 #include "ScriptedCreature.h"
@@ -39,8 +38,6 @@
 #include "SpellScript.h"
 #include "Spell.h"
 #include "World.h"
-#include "WorldPvpEar.h"
-#include "WorldPvpRules.h"
 #include "Random.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -3593,7 +3590,15 @@ namespace
     class EsteriaHousingPlotWatch : public PlayerScript
     {
     public:
-        EsteriaHousingPlotWatch() : PlayerScript("EsteriaHousingPlotWatch", { PLAYERHOOK_ON_UPDATE }) { }
+        EsteriaHousingPlotWatch() : PlayerScript("EsteriaHousingPlotWatch", { PLAYERHOOK_ON_UPDATE, PLAYERHOOK_ON_LOGIN }) { }
+
+        // Custom (WHE F-181): the server speaks first. The wowdecomp-256-bit client also plays on servers without the
+        // housing opcodes, which drop the connection on an unknown opcode, so it sends nothing until this arrives.
+        void OnPlayerLogin(Player* player) override
+        {
+            std::lock_guard<std::recursive_mutex> guard(s_lock);
+            SendHello(player->GetSession());
+        }
 
         void OnPlayerUpdate(Player* player, uint32 diff) override
         {

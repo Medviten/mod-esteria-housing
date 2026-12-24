@@ -825,12 +825,12 @@
 
     char const* DoorDenial(Player* player, GameObject* go, WorldHome const& h, House const& house)
     {
-        if (!sWorld->getBoolConfig(CONFIG_ESTERIA_WORLD_PVP) ||
-            !sWorld->getBoolConfig(CONFIG_ESTERIA_CITY_WATCH_ARRESTS) || !Acore::WorldPvp::CanUseBountyEscrow())
+        // Custom (WHE F-181): no world PvP crime system here (Esteria's city watch), so no lockpicking
+        if (!Acore::WorldPvp::CanUseBountyEscrow())
             return "The realm's crime system is unavailable.";
         if (!player->IsInWorld() || player->IsBeingTeleported() || player->GetSession()->PlayerLogout())
             return "Finish travelling before picking a lock.";
-        if (!player->IsAlive() || player->IsInCombat() || player->InCityCustody())
+        if (!player->IsAlive() || player->IsInCombat())
             return "You must be alive, out of combat and free of custody.";
         if (player->IsInFlight() || player->GetVehicle() || player->GetTransport())
             return "Leave your vehicle or transport before picking a lock.";
@@ -946,7 +946,7 @@
         }
 
         CarriedPicks picks = FindLockpicks(player);
-        if (!picks.count || player->GetDigitalInventory().Failed())
+        if (!picks.count || EsteriaCompat::Digital(player).Failed())
         {
             ChatHandler(player->GetSession()).SendNotification(NeedPick);
             return close();
@@ -983,7 +983,7 @@
                 player->SaveInventoryAndGoldToDB(trans);
                 if (!CharacterDatabase.AsyncCommitTransaction(trans).m_future.get())
                 {
-                    player->GetDigitalInventory().DisconnectOnPersistenceFailure("Could not save broken lockpick.");
+                    EsteriaCompat::Digital(player).DisconnectOnPersistenceFailure("Could not save broken lockpick.");
                     return close();
                 }
                 --picks.count;
@@ -1004,7 +1004,8 @@
         }
 
         // Only the server knows the solution. Consume the challenge before initiating a transfer.
-        if (!player->RecordCityCharge(Player::CityCharge::BreakingAndEntering))
+        // Custom (WHE F-181): no city watch to record the charge with; lockpicking is off (EsteriaCompat.h)
+        if (!Acore::WorldPvp::CanUseBountyEscrow())
             return close();
         pick.entering = true;
         pick.expires = now + 30000;

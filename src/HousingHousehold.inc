@@ -473,7 +473,7 @@
     template <typename Fn> void ForEachStorable(Player* player, Fn fn)
     {
         ForEachBagItem(player, [&](Item* item) { if (Storable(item)) fn(ChestFromBags, item); });
-        for (Item* item : player->GetDigitalInventory().Items())
+        for (Item* item : EsteriaCompat::Digital(player).Items())
             if (Storable(item))
                 fn(ChestFromInventory, item);
     }
@@ -521,7 +521,7 @@
         CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
         if (source == ChestFromInventory)
         {
-            if (player->GetDigitalInventory().TakeForShop(guid) != found) // the player save below persists its removal
+            if (EsteriaCompat::Digital(player).TakeForShop(guid) != found) // the player save below persists its removal
                 return "That item is not available.";
         }
         else

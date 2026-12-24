@@ -624,12 +624,12 @@
                 << '\t' << ItemLink(item, item->GetEntry()) << '\t' << p->Quality << '\n';
         };
         ForEachBagItem(player, [&](Item* item) { row(SourceBags, item); });
-        for (Item const* item : player->GetDigitalInventory().Items())
+        for (Item const* item : EsteriaCompat::Digital(player).Items())
             row(SourceInventory, item);
         if (s_shopAccounts[s.account].bankDeposit)
         {
-            player->GetDigitalBank().LoadBank();
-            for (Item const* item : player->GetDigitalBank().Items())
+            EsteriaCompat::Digital(player).LoadBank();
+            for (Item const* item : EsteriaCompat::Digital(player).Items())
                 row(SourceBank, item);
         }
         SendCommerce(player, out.str());
@@ -639,9 +639,9 @@
     Item* TakeStock(Player* player, Shop const& s, uint8 source, uint32 guid, CharacterDatabaseTransaction trans, bool anyItem = false)
     {
         if (source == SourceInventory)
-            return player->GetDigitalInventory().TakeForShop(guid);
+            return EsteriaCompat::Digital(player).TakeForShop(guid);
         if (source == SourceBank)
-            return s_shopAccounts[s.account].bankDeposit ? player->GetDigitalBank().TakeForShop(guid) : nullptr;
+            return s_shopAccounts[s.account].bankDeposit ? EsteriaCompat::Digital(player).TakeForShop(guid) : nullptr;
         Item* found = nullptr;
         ForEachBagItem(player, [&](Item* item) { if (item->GetGUID().GetCounter() == guid) found = item; });
         if (!found || (!anyItem && !Sellable(found)))
@@ -667,8 +667,8 @@
         else
         {
             if (source == SourceBank)
-                player->GetDigitalBank().LoadBank();
-            for (Item const* item : (source == SourceBank ? player->GetDigitalBank() : player->GetDigitalInventory()).Items())
+                EsteriaCompat::Digital(player).LoadBank();
+            for (Item const* item : (source == SourceBank ? EsteriaCompat::Digital(player) : EsteriaCompat::Digital(player)).Items())
                 peek(item);
         }
         if (!Sellable(look))
@@ -926,19 +926,12 @@
         std::array<uint8, CharacterRetailLook::PayloadSize> look;
         if (FromHex(lookHex, look))
         {
-            WorldPacket data(SMSG_ESTERIA_RETAIL_LOOK, 8 + look.size());
+            WorldPacket data(SMSG_RETAIL_LOOK, 8 + look.size()); // Custom: our name for 0x524
             data << guid.GetRawValue();
             data.append(look.data(), look.size());
             to->SendDirectMessage(&data);
         }
-        std::array<uint8, CharacterBodyShape::PayloadSize> body;
-        if (FromHex(bodyHex, body))
-        {
-            WorldPacket data(SMSG_ESTERIA_BODY_SHAPE, 8 + body.size());
-            data << guid.GetRawValue();
-            data.append(body.data(), body.size());
-            to->SendDirectMessage(&data);
-        }
+        (void)bodyHex; // Custom (WHE F-181): our client has no body shape message (Esteria's 0x523)
     }
 
     // The client asks when a merchant comes into view; it answers with the appearance, then the stock mirror-image packet.
@@ -1039,12 +1032,12 @@
                 << ItemLink(item, item->GetEntry()) << '\t' << p->Quality << '\n';
         };
         ForEachBagItem(player, [&](Item* item) { row(SourceBags, item); });
-        for (Item const* item : player->GetDigitalInventory().Items())
+        for (Item const* item : EsteriaCompat::Digital(player).Items())
             row(SourceInventory, item);
         if (s_shopAccounts[s.account].bankDeposit)
         {
-            player->GetDigitalBank().LoadBank();
-            for (Item const* item : player->GetDigitalBank().Items())
+            EsteriaCompat::Digital(player).LoadBank();
+            for (Item const* item : EsteriaCompat::Digital(player).Items())
                 row(SourceBank, item);
         }
         SendCommerce(player, out.str());
@@ -1089,8 +1082,8 @@
         else
         {
             if (source == SourceBank)
-                player->GetDigitalBank().LoadBank();
-            for (Item const* item : (source == SourceBank ? player->GetDigitalBank() : player->GetDigitalInventory()).Items())
+                EsteriaCompat::Digital(player).LoadBank();
+            for (Item const* item : (source == SourceBank ? EsteriaCompat::Digital(player) : EsteriaCompat::Digital(player)).Items())
                 peek(item);
         }
         if (!Wearable(look))
