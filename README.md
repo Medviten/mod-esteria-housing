@@ -3,6 +3,10 @@
 Player housing, Phase 1 slice. The design lives in the wowdecomp repo under `docs/housing/`; the client side is
 wowdecomp `Extensions/Housing` and `Addons/EsteriaHousing`.
 
+Written by Zachary Kaiser (Kalibros) for Esteria: `modules/mod-esteria-housing` in
+[STRHercules/EsteriaWow](https://github.com/STRHercules/EsteriaWow) (git `upstream`). This repo is that folder split out
+with its history (`git subtree split`), for WHE's servers. All credit for the module goes to him.
+
 - One house per account, claimed from the Housing Steward (creature 9500100, `npc_esteria_housing_steward`).
 - Each house is its own instance of map 35 (Stormwind Vault, unused). The steward inside is the exit.
 - Group members can visit each other's houses through the steward. Only the owning account can edit.
